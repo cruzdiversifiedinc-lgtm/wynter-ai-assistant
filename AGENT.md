@@ -48,10 +48,15 @@ One shared agent core, many ways in and out. Text, voice, and heartbeat-triggere
 - [~] Tier 2 — tools (business status, marketing help, revenue tracking)
   - [x] Tool registry + agentic loop (multi-tool-call turns) in place
   - [x] `get_shopify_sales_status` — orders/revenue/AOV over a period
-  - [ ] monday.com business status tool (JenerationX boards)
+  - [ ] monday.com business status tool (JenerationX boards) — skipped for now, revisit later
   - [ ] Marketing & sales help tool
   - [ ] Revenue tracking toward $1M goal
-- [ ] Tier 3 — voice in/out (push-to-talk first)
+- [~] Tier 3 — voice in/out (push-to-talk first)
+  - [x] `voice.py` entry point, wraps agent.py — brain/tools unchanged
+  - [x] `stt.py` — Deepgram speech-to-text
+  - [x] `tts.py` — ElevenLabs text-to-speech (v1: not sentence-streamed, plays after full synthesis — streaming playback is a good follow-up once this is proven)
+  - [x] `audio_io.py` — push-to-talk capture (hold SPACE) + interruptible playback (barge-in stops speech and returns to listening)
+  - [ ] **Not yet verified with real hardware** — built in a sandbox with no mic/speaker; Wesley is the first real test
 - [ ] Tier 4 — durable memory across restarts
 - [ ] Tier 5 — heartbeat (proactive, quiet by default)
 - [ ] Tier 6 — safety rails (confirmation gate, prompt-injection posture, config, audit log, kill switch)
