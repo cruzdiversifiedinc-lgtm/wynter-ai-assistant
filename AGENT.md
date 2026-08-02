@@ -45,7 +45,12 @@ These are the first tools built in Tier 2. More get added over time as one-off, 
 One shared agent core, many ways in and out. Text, voice, and heartbeat-triggered turns all flow through the same brain — never fork the agent logic for voice. Build and verify each tier before starting the next:
 
 - [x] Tier 1 — text conversation loop
-- [ ] Tier 2 — tools (business status, marketing help, revenue tracking)
+- [~] Tier 2 — tools (business status, marketing help, revenue tracking)
+  - [x] Tool registry + agentic loop (multi-tool-call turns) in place
+  - [x] `get_shopify_sales_status` — orders/revenue/AOV over a period
+  - [ ] monday.com business status tool (JenerationX boards)
+  - [ ] Marketing & sales help tool
+  - [ ] Revenue tracking toward $1M goal
 - [ ] Tier 3 — voice in/out (push-to-talk first)
 - [ ] Tier 4 — durable memory across restarts
 - [ ] Tier 5 — heartbeat (proactive, quiet by default)

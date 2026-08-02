@@ -17,13 +17,18 @@ def _get_client(api_key):
     return _client
 
 
-def stream_reply(messages, system, model, api_key):
-    """Send a conversation to the model, yielding the reply text as it streams in."""
+def send(messages, system, model, api_key, tools=None):
+    """Send a conversation to the model. Streams reply text to stdout as it
+    arrives, then returns the final Message (content blocks + stop_reason)
+    so the caller can check whether the model wants to use a tool."""
     client = _get_client(api_key)
     with client.messages.stream(
         model=model,
-        max_tokens=1024,
+        max_tokens=2048,
         system=system,
         messages=messages,
+        tools=tools or [],
     ) as stream:
-        yield from stream.text_stream
+        for text in stream.text_stream:
+            print(text, end="", flush=True)
+        return stream.get_final_message()

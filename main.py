@@ -4,6 +4,7 @@ import sys
 from dotenv import load_dotenv
 
 import provider
+import tools
 
 load_dotenv()
 
@@ -15,6 +16,38 @@ SYSTEM_PROMPT = os.getenv(
     "You help run the business: automation, marketing, sales, and tracking "
     "progress toward $1M in revenue.",
 )
+
+
+def run_turn(messages, api_key):
+    """Run one user turn to completion, letting the model call tools as many
+    times as it needs before giving its final reply."""
+    while True:
+        try:
+            final_message = provider.send(messages, SYSTEM_PROMPT, MODEL, api_key, tools=tools.SPECS)
+        except Exception as e:
+            print(f"\n[Wynter hit a snag talking to the model: {e}]")
+            return False
+
+        messages.append({"role": "assistant", "content": final_message.content})
+
+        if final_message.stop_reason != "tool_use":
+            print("\n")
+            return True
+
+        tool_results = []
+        for block in final_message.content:
+            if block.type == "tool_use":
+                print(f"\n  [using tool: {block.name}]", end="", flush=True)
+                result = tools.run(block.name, block.input)
+                tool_results.append(
+                    {
+                        "type": "tool_result",
+                        "tool_use_id": block.id,
+                        "content": result,
+                    }
+                )
+        print()
+        messages.append({"role": "user", "content": tool_results})
 
 
 def main():
@@ -43,18 +76,8 @@ def main():
         messages.append({"role": "user", "content": user_input})
 
         print("Wynter: ", end="", flush=True)
-        reply = ""
-        try:
-            for chunk in provider.stream_reply(messages, SYSTEM_PROMPT, MODEL, api_key):
-                print(chunk, end="", flush=True)
-                reply += chunk
-        except Exception as e:
-            print(f"\n[Wynter hit a snag talking to the model: {e}]")
+        if not run_turn(messages, api_key):
             messages.pop()
-            continue
-
-        print("\n")
-        messages.append({"role": "assistant", "content": reply})
 
 
 if __name__ == "__main__":
