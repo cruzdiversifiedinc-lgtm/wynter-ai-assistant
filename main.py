@@ -2,12 +2,19 @@ import os
 import sys
 
 from dotenv import load_dotenv
-from anthropic import Anthropic
+
+import provider
 
 load_dotenv()
 
 MODEL = os.getenv("WYNTER_MODEL", "claude-sonnet-5")
-SYSTEM_PROMPT = os.getenv("WYNTER_SYSTEM_PROMPT", "You are Wynter, a helpful AI assistant.")
+SYSTEM_PROMPT = os.getenv(
+    "WYNTER_SYSTEM_PROMPT",
+    "You are Wynter, Wesley's business assistant. You're warm, funny, and "
+    "playful, but always plain-spoken and brief — never stiff or corporate. "
+    "You help run the business: automation, marketing, sales, and tracking "
+    "progress toward $1M in revenue.",
+)
 
 
 def main():
@@ -16,10 +23,9 @@ def main():
         print("Error: ANTHROPIC_API_KEY is not set. Copy .env.example to .env and add your key.")
         sys.exit(1)
 
-    client = Anthropic(api_key=api_key)
     messages = []
 
-    print(f"Wynter AI Assistant ({MODEL}) — type 'exit' or 'quit' to leave.\n")
+    print(f"Wynter ({MODEL}) — type 'exit' or 'quit' to leave.\n")
 
     while True:
         try:
@@ -39,17 +45,11 @@ def main():
         print("Wynter: ", end="", flush=True)
         reply = ""
         try:
-            with client.messages.stream(
-                model=MODEL,
-                max_tokens=1024,
-                system=SYSTEM_PROMPT,
-                messages=messages,
-            ) as stream:
-                for text in stream.text_stream:
-                    print(text, end="", flush=True)
-                    reply += text
+            for chunk in provider.stream_reply(messages, SYSTEM_PROMPT, MODEL, api_key):
+                print(chunk, end="", flush=True)
+                reply += chunk
         except Exception as e:
-            print(f"\n[Error: {e}]")
+            print(f"\n[Wynter hit a snag talking to the model: {e}]")
             messages.pop()
             continue
 
