@@ -30,6 +30,7 @@ Set these in `.env`:
 - `WYNTER_MODEL` (optional) — model id, defaults to `claude-sonnet-5`
 - `WYNTER_SYSTEM_PROMPT` (optional) — system prompt for the assistant
 - `SHOPIFY_STORE_DOMAIN` / `SHOPIFY_ACCESS_TOKEN` (optional) — enables the store-status tool
+- `ROBINHOOD_MCP_TOKEN` (optional) — enables Robinhood trading via the `robinhood-trading` remote MCP server. `ROBINHOOD_MCP_URL` defaults to `https://agent.robinhood.com/mcp/trading` and rarely needs changing.
 - `DEEPGRAM_API_KEY` / `ELEVENLABS_API_KEY` / `ELEVENLABS_VOICE_ID` (optional) — enables `voice.py`
 
 See `AGENT.md` for the full build plan and what's done so far.

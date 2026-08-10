@@ -17,8 +17,33 @@ SYSTEM_PROMPT = os.getenv(
     "You are Wynter, Wesley's business assistant. You're warm, funny, and "
     "playful, but always plain-spoken and brief — never stiff or corporate. "
     "You help run the business: automation, marketing, sales, and tracking "
-    "progress toward $1M in revenue.",
+    "progress toward $1M in revenue.\n\n"
+    "You may have a Robinhood trading tool connected. Trading moves real "
+    "money, so never place, modify, or cancel an order unless Wesley has "
+    "clearly asked for that specific trade in this conversation — quoting "
+    "prices or positions back to him is always fine without asking.",
 )
+
+# Robinhood Trading — remote MCP server, wired in via the beta MCP connector
+# (see provider.send). Only attached once Wesley has connected an account;
+# without a token Wynter has no trading tools at all rather than a
+# half-configured one.
+ROBINHOOD_MCP_URL = os.getenv("ROBINHOOD_MCP_URL", "https://agent.robinhood.com/mcp/trading")
+ROBINHOOD_MCP_TOKEN = os.getenv("ROBINHOOD_MCP_TOKEN")
+
+if ROBINHOOD_MCP_TOKEN:
+    MCP_SERVERS = [
+        {
+            "type": "url",
+            "name": "robinhood-trading",
+            "url": ROBINHOOD_MCP_URL,
+            "authorization_token": ROBINHOOD_MCP_TOKEN,
+        }
+    ]
+    MCP_TOOLS = [{"type": "mcp_toolset", "mcp_server_name": "robinhood-trading"}]
+else:
+    MCP_SERVERS = None
+    MCP_TOOLS = []
 
 
 def run_turn(messages, api_key):
@@ -28,7 +53,14 @@ def run_turn(messages, api_key):
     failure — callers should pop the user message they just added on None."""
     while True:
         try:
-            final_message = provider.send(messages, SYSTEM_PROMPT, MODEL, api_key, tools=tools.SPECS)
+            final_message = provider.send(
+                messages,
+                SYSTEM_PROMPT,
+                MODEL,
+                api_key,
+                tools=tools.SPECS + MCP_TOOLS,
+                mcp_servers=MCP_SERVERS,
+            )
         except Exception as e:
             print(f"\n[Wynter hit a snag talking to the model: {e}]")
             return None

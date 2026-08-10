@@ -9,6 +9,10 @@ from anthropic import Anthropic
 
 _client = None
 
+# Remote MCP servers connect through the Messages API's MCP connector (beta) —
+# Claude calls their tools directly, no local execution required.
+MCP_CONNECTOR_BETA = "mcp-client-2025-11-20"
+
 
 def _get_client(api_key):
     global _client
@@ -17,18 +21,31 @@ def _get_client(api_key):
     return _client
 
 
-def send(messages, system, model, api_key, tools=None):
+def send(messages, system, model, api_key, tools=None, mcp_servers=None):
     """Send a conversation to the model. Streams reply text to stdout as it
     arrives, then returns the final Message (content blocks + stop_reason)
-    so the caller can check whether the model wants to use a tool."""
+    so the caller can check whether the model wants to use a tool.
+
+    When mcp_servers is set, the request goes through the beta MCP
+    connector so Claude can call tools on those remote servers directly."""
     client = _get_client(api_key)
-    with client.messages.stream(
-        model=model,
-        max_tokens=2048,
-        system=system,
-        messages=messages,
-        tools=tools or [],
-    ) as stream:
+    request = {
+        "model": model,
+        "max_tokens": 2048,
+        "system": system,
+        "messages": messages,
+        "tools": tools or [],
+    }
+    if mcp_servers:
+        with client.beta.messages.stream(
+            betas=[MCP_CONNECTOR_BETA],
+            mcp_servers=mcp_servers,
+            **request,
+        ) as stream:
+            for text in stream.text_stream:
+                print(text, end="", flush=True)
+            return stream.get_final_message()
+    with client.messages.stream(**request) as stream:
         for text in stream.text_stream:
             print(text, end="", flush=True)
         return stream.get_final_message()
